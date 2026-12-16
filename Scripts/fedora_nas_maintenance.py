@@ -66,7 +66,7 @@ DEFAULT_SKIP_FLAG = "/etc/fedora-nas/skip-next-update"
 DEFAULT_STATE_DIR = "/var/lib/fedora-nas-update"
 DEFAULT_LOG_DIR = "/var/log/fedora-nas-update"
 DEFAULT_LOCK_FILE = "/run/fedora-nas-update.lock"
-DEFAULT_ROOTLESS_USER = "ywpc"
+DEFAULT_ROOTLESS_USER = "nasuser"
 
 # timer 候选日（只作为「候选」，真正判定在脚本内完成）：
 #   最后一个周六一定落在 22..31；它后面的周日可能落在 23..31 或下月 1..3（跨月）
@@ -160,7 +160,7 @@ class Config:
     # 行为
     important_packages: list[str] = field(default_factory=lambda: list(DEFAULT_IMPORTANT_PACKAGES))
     run_container_update: bool = False
-    container_update_script: str = "/home/ywpc/Tools/check_container_updates.sh"
+    container_update_script: str = "/home/nasuser/Tools/check_container_updates.sh"
     dnf_upgrade_cmd: str = "dnf5 upgrade --refresh -y"
     # 邮件
     mail_enabled: bool = True
@@ -1822,13 +1822,13 @@ def cmd_init_config(args: argparse.Namespace) -> int:
 
 SERVICE_TEMPLATE = """[Unit]
 Description={desc}
-Documentation=file:///home/ywpc/Scripts/fedora_nas_maintenance.py
+Documentation=file:///home/nasuser/Scripts/fedora_nas_maintenance.py
 After={after}
 Wants=network-online.target
 {extra_unit}
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 /home/ywpc/Scripts/fedora_nas_maintenance.py {mode}
+ExecStart=/usr/bin/python3 /home/nasuser/Scripts/fedora_nas_maintenance.py {mode}
 Nice={nice}
 IOSchedulingClass=best-effort
 IOSchedulingPriority=6
@@ -3267,7 +3267,7 @@ def build_parser() -> argparse.ArgumentParser:
                             / "Configs/Fedora/config/fedora-nas/update.conf.example")),
                     help="配置模板文件（默认仓库内 update.conf.example）")
     sp.add_argument("--dest", default=DEFAULT_CONF)
-    sp.add_argument("--scrutiny", default="/home/ywpc/Podman/Scrutiny/config/scrutiny.yaml")
+    sp.add_argument("--scrutiny", default="/home/nasuser/Podman/Scrutiny/config/scrutiny.yaml")
     sp.add_argument("--force", action="store_true")
     sp.set_defaults(func=cmd_init_config)
 

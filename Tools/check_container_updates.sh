@@ -28,10 +28,12 @@ export no_proxy="localhost,127.0.0.1"
 # 排除配置
 EXCLUDE_NAMES=("mc-fabric-server")
 # 固定版本镜像: 精确匹配或前缀匹配(如 "docker.io/library/mysql:8.0" 匹配 mysql:8.0.x)
-# 说明: mysql 8.0 为固定主版本(openlist 依赖),meilisearch 1.47.0 为数据兼容锁定
+# 说明: mysql 8.0 为固定主版本(openlist 依赖),meilisearch 1.47.0 为数据兼容锁定,
+#       snowluma 按用户要求屏蔽更新(保持当前镜像, 不拉取/不重建)
 FIXED_IMAGES=(
     "docker.io/getmeili/meilisearch:v1.47.0"
     "docker.io/library/mysql:8.0"
+    "docker.io/motricseven7/snowluma:latest"
 )
 
 # 辅助函数: 判断元素是否在数组中

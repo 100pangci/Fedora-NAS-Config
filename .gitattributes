@@ -1,0 +1,2 @@
+# Terraria 服务器配置沿用原始 CRLF 行尾。
+Podman/Terraria/Trlatest/config/serverconfig.txt whitespace=cr-at-eol

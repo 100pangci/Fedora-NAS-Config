@@ -6,12 +6,12 @@ services:
     image: ghcr.io/yetone/magpie:latest
     container_name: magpie
     restart: unless-stopped
-    # 镜像内 uid 65532 映射到宿主 ywpc(1000)
+    # 镜像内 uid 65532 映射到宿主 nasuser(1000)
     userns_mode: "keep-id:uid=65532,gid=65532"
     network_mode: host
     environment:
       - TZ=Asia/Shanghai
-      - PATH=/home/ywpc/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      - PATH=/home/nasuser/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       - MAGPIE_PUBLIC_URL=http://192.168.x.x:3425
       - MAGPIE_WEB_KEY=<REDACTED-替换为部署时使用的固定密钥>
       - MAGPIE_PROXY=http://127.0.0.1:1145
@@ -26,11 +26,11 @@ services:
     volumes:
       - ./config:/config:Z
       # 仅映射 Claude Code / OpenCode 配置、会话数据和宿主 CLI
-      - /home/ywpc/.claude:/config/home/.claude:z
-      - /home/ywpc/.config/opencode:/config/opencode:z
-      - /home/ywpc/.local/share/opencode:/config/data/opencode:z
-      - /home/ywpc/.local/bin:/home/ywpc/.local/bin:z
-      - /home/ywpc/.local/share/claude:/home/ywpc/.local/share/claude:z
+      - /home/nasuser/.claude:/config/home/.claude:z
+      - /home/nasuser/.config/opencode:/config/opencode:z
+      - /home/nasuser/.local/share/opencode:/config/data/opencode:z
+      - /home/nasuser/.local/bin:/home/nasuser/.local/bin:z
+      - /home/nasuser/.local/share/claude:/home/nasuser/.local/share/claude:z
     healthcheck:
       test: [CMD, magpie, healthcheck]
       interval: 30s

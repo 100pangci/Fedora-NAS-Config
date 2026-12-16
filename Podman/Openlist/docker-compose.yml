@@ -22,8 +22,8 @@ services:
       - /mnt/Old-2:/mnt/Old-2:rslave
       - /mnt/New-1:/mnt/New-1:rslave
       - /mnt/New-2:/mnt/New-2:rslave
-      - /mnt/Vault-1:/mnt/Vault-1:rslave
       - /mnt/Vault-2:/mnt/Vault-2:rslave
+      - /mnt/Vault-1:/mnt/Vault-1:rslave
       - /mnt/Temp:/mnt/Temp:rslave
     ports:  
       - "5244:5244"  

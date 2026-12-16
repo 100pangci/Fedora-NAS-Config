@@ -1,1 +1,1 @@
-0 6 * * * find /home/ywpc/Podman/OpenWebUI-Pure/config/uploads -type f -mtime +60 -delete
+0 6 * * * find /home/nasuser/Podman/OpenWebUI-Pure/config/uploads -type f -mtime +60 -delete

@@ -1,103 +1,81 @@
 # Fedora-NAS Config
 
-Fedora Server 45 NAS（`fedora-nas`，内网 IP 已模糊为 `192.168.x.x`）的系统与服务配置快照，脱敏后供灾难恢复与日常维护参考。实机核对日期：**2026-11-08**。仓库保存部署与系统配置，不包含应用数据、账号态、模型和加密卷内容。
+Fedora Server 45 的脱敏配置快照，最近于 **2026-12-16** 核对。用于恢复部署和查阅运维配置。真实凭据、登录态、应用数据库、模型、媒体和本机运维档案均留在部署环境。恢复流程与硬件记录另见个人笔记库中的《Fedora Server 系统安装与维护手册》。
 
-配套维护手册（含恢复流程、故障排查、硬件记录）保存在个人笔记库：《Fedora Server 系统安装与维护手册》。
+## 使用前先替换占位符
 
-## 目录结构
+| 公开模板中的写法 | 恢复时的处理 |
+|---|---|
+| `nasuser`、`/home/nasuser` | 替换为本机普通账户及家目录。同步检查 Samba、cron、systemd、脚本、Compose 中的路径和 UID/GID |
+| `192.168.x.x` | 按实际局域网地址修改。容器回环、通配监听地址和通用私网 CIDR 保留原义 |
+| `UUID=<REDACTED-…>` | 通过 `lsblk -f` 或 `blkid` 逐个匹配系统盘、数据盘、缓存盘和按需接入的设备 |
+| `Vault-1`、`Vault-2`、`Vaults/Backups` | 在 Samba、OpenList、`vc_manager.sh` 与归档目标中使用一致的本机路径。核对每个挂载点的文件系统及设备号 |
+| `<REDACTED-…>`、`<your-…>` | 在本机填入对应的密码、SMTP 授权码、密钥、MAC、隧道地址、令牌、隧道 ID 或世界文件名。勿提交回填后的文件 |
 
-```
-config/
-├── dnf/                          # DNF 配置和 Fedora 45 软件源模板
-├── fstab/                        # XFS 文件系统挂载表
-├── samba/smb.conf                # Samba 共享；加密卷挂载点以 Vault-1/Vault-2 指代
-├── containers/containers.conf    # Podman 用户配置
-├── firewalld/
-│   ├── zones/                    # FedoraServer.xml 等 zone 快照
-│   └── services/                 # 自定义端口服务定义，含 Magpie/MaiBot/SnowLuma
-├── crontab/                      # root/user 定时任务快照
-├── fedora-nas/                   # 月度维护配置模板（真实 SMTP 配置不入库）
-└── systemd/                      # 月度维护、代理和容器启动 unit/timer
-Podman/
-├── Bili-Sync/ FluxDown/ Frpc/ Jellyfin/ Openlist/
-├── LocalSend/ OpenWebUI-Pure/ PeerBanHelper/ qBittorrent-Enhanced-Edition/
-├── Scrutiny/ Syncthing/ Vnstat-ui/ Ubuntu-Xfce/
-├── Magpie/                       # Claude Code/OpenCode 网关 + Web UI；密钥脱敏
-├── MaiBot/                       # MaiBot 部署参数；config/data 不入库
-├── Ollama/                       # 本地 embedding 服务；模型数据不入库
-├── SnowLuma/                     # QQ 桌面 + OneBot；QQ 登录态不入库
-├── Netfrp/                       # SakuraFrp launcher；token/远程地址脱敏
-├── Minecraft/                    # MC 服务端 + Mefrp-MC 三方 frp（按需启动）
-└── Terraria/                     # Terraria 服务端 + Mefrp-TR 三方 frp（按需启动）
-Tools/*.sh                        # 运维脚本快照
-Scripts/*.py                      # 月度维护和每日索引生成脚本
-```
+先把所需文件复制到本机部署目录，再替换占位符。模板中的硬件参数、路径和服务端口依赖具体部署环境，不宜整仓覆盖系统目录。
 
-## 实机服务概况
+## 目录与配置来源
 
-2026-11-08 核对时，rootless Podman 有 17 个运行中容器、6 个 Exited/Created 容器。新加入的服务包括 Magpie（3425/3430）、MaiBot（8001）、SnowLuma（6081/5099）和 Ollama（仅宿主回环 11434）；natfrp-service 当前运行并监听 7102。Minecraft、Terraria、Jellyfin 和 webtop 按需启动，核对时均未运行。Scrutiny API 8088 返回 HTTP 200；当前无 sudo 权限，rootful 容器列表未能复核，仓库保留最近已核实的 Scrutiny 配置。
+| 路径 | 内容 |
+|---|---|
+| `config/dnf/` | `dnf.conf`、`automatic.conf`、Fedora 45 的软件源与 par2cmdline-turbo COPR |
+| `config/fstab/`、`config/samba/` | 挂载表和 8 个 Samba 共享。数据盘与缓存盘使用 XFS |
+| `config/containers/`、`config/zsh/` | 用户级 Podman 配置、zsh 别名和终端主题 |
+| `config/firewalld/` | 历史永久 zone 与自定义服务定义，核对范围见下文 |
+| `config/crontab/` | root 的每日目录索引和用户的 Open WebUI Pure 上传清理 |
+| `config/systemd/` | 月度维护单元、自动安全更新定时器覆盖项、Podman 启动服务和用户级代理服务 |
+| `config/fedora-nas/` | 月度维护与服务名单的示例。受权限限制，未读取本机的正式配置 |
+| `config/intel-undervolt.conf` | 本机 CPU 和 Cache 的降压配置。数值只在原机器上验证过，其他硬件请单独验证 |
+| `Podman/` | 各项目的 Compose 模板和少量可公开的配套配置 |
+| `Scripts/`、`Tools/` | 月度维护、目录索引、容器更新、分卷备份、校验恢复和挂载脚本 |
 
-Magpie 使用 host 网络，并挂载选定的 Claude Code/OpenCode 配置、会话数据和宿主 CLI。SnowLuma 使用 rootless Podman、`SYS_PTRACE` 和 `seccomp=unconfined` 支持 QQ hook；其 OneBot 3000/3001 只绑定宿主回环。MaiBot 通过 127.0.0.1:3001 接入 SnowLuma，Ollama 为其提供本地 embedding。
+Fedora 45 的 `fedora`、`updates`、`fedora-cisco-openh264` 由 `/usr/share/dnf5/repos.d/` 提供，对应快照在 `config/dnf/repos.d/`。发行版源使用 Metalink。恢复时优先使用发行版自带文件，避免在 `/etc/yum.repos.d/` 重复定义同名源。后者只另收录启用的 `par2cmdline-turbo.repo`。旧的 `.backup` 和 `.rpmsave` 不参与加载。
 
-## firewalld
+## 服务与端口
 
-`config/firewalld/services/` 保留现役和按需服务定义，不要清理。2026-11-08 用户以 sudo 核对 `FedoraServer` zone：运行时接口为 `bridge0`、`enp2s0`，永久配置仅 `bridge0`；运行时和永久态的 34 个 service 项一致，且 `forward=yes`、`masquerade=yes`。仓库 `FedoraServer.xml` 按永久态同步。`QQ` 服务定义已按实机核对为 TCP 6081 并收录；`JoyCode` 虽在 zone 列表中，但用户说明是临时项，本仓库不收录其定义。
+核对时 rootless Podman 有 **25 个容器，17 个运行、6 个 Exited、2 个 Created**。服务配置与当时的运行状态分开记录。用户级与系统级 `podman-restart.service` 均已启用，按容器重启策略生效。
 
-ArchiveBox、Antigravity-Manager 等服务虽已删除，相关 firewalld 定义仍按用户要求保留备用。
+| 项目 | 端口和部署要点 |
+|---|---|
+| [TeleVault](Podman/TeleVault/README.md) | 三个容器运行。`ui-forward` 发布 8090，主应用只连接 internal 网络，独立 v2rayn 的 5080/10808 不发布到宿主。归档父目录使用 `rslave`，**切勿加 `:z` 或 `:Z`** |
+| OpenList | 5244，主应用使用 SQLite。保留 MySQL 8.0 与 Meilisearch v1.47.0 容器 |
+| Open WebUI Pure、FluxDown、Bili-Sync | 分别为 8080、17800、12345。Pure 使用自建 `main` 镜像 |
+| Syncthing、qBittorrent EE、PeerBanHelper、LocalSend、vnstat | Web/传输入口包括 8384/22000、7474/6881、9898、53317、8685 |
+| Frpc、Netfrp | 两个独立项目。SakuraFrp launcher 监听 7102。frpc 模板保留已核对的转发关系，部署前检查下文两条历史映射 |
+| Magpie | host 网络，网关 3425、Web UI 3430。挂载选定的 Claude Code/OpenCode 配置、会话及宿主 CLI，仓库仅包含挂载配置 |
+| SnowLuma、MaiBot、Ollama | SnowLuma 已退出，MaiBot 与 Ollama 为 Created。启动后 OneBot 绑定回环 3000/3001，SnowLuma 使用 5099/6081、`SYS_PTRACE` 和 `seccomp=unconfined`。MaiBot WebUI 为 8001，本地 embedding 用回环 11434 |
+| Ubuntu-Xfce | 按需启动，核对时已退出。宿主 **3010/3011** 对应容器 3000/3001。网盘客户端使用本地离线安装包 |
+| Minecraft、Terraria | 游戏服务和各自的 Mefrp 共四个容器，按需启动，核对时已退出 |
+| Scrutiny | rootful 部署，8088 Web/API 与 8086 InfluxDB 响应正常。仅复核进程、配置与 HTTP 响应，未以 root 枚举全部容器 |
 
-## 月度自动维护（fedora-nas-monthly-*）
+**转发与防火墙**
 
-每月**最后一个周六 20:00** 预检查并发邮件；紧随其后的**周日 04:00** 执行 `dnf5 upgrade --refresh -y`，仅在需要时重启；重启后进行健康检查并发送最终邮件（跨月按同一窗口处理）。
+- `Podman/Frpc/config/frpc.toml` 保留实机 11 条映射。`LinuxServer-Desktop` 仍将远端 3000 转到本机 3001，启动 SnowLuma 后会指向 OneBot WS。webtop 已迁到 3010/3011。`Jellyfin` 仍指向 8096，对应部署已移除。核对时 3001 和 8096 均无监听。恢复前核实这两条映射的意图。
+- `config/firewalld/services/` 中的现役、按需及退役服务定义**全部保留，不要清理**。`JoyCode` 为临时项，仅保留 zone 中既有引用。`QQ` 定义为 TCP 6081。
+- 12-16 复核默认和活动 zone 为 `FedoraServer`，运行时接口为 `bridge0`、`enp2s0`。因 polkit 权限限制，仓库沿用 **2026-11-08** 核实的永久配置快照（仅 `bridge0`，34 项服务，启用 forward 和 masquerade）。`Ubuntu-Xfce.xml` 中的 3001 属历史定义。3010/3011 和 8090 当前是否放行需独立核对。
 
-- 主程序：`~/Scripts/fedora_nas_maintenance.py`（`precheck/upgrade/health/run/mail-test/status/skip/unskip/selftest/bootinfo/clear-interrupted`）
-- 配置：`/etc/fedora-nas/update.conf`（600；真实 SMTP 凭据不入库）
-- 名单：`/etc/fedora-nas/services.conf`（critical / optional / expected_stopped 分级）
-- 状态：`/var/lib/fedora-nas-update/`；日志：`/var/log/fedora-nas-update/`
-- 2026-10-31 预检查、11-01 升级和重启后健康检查已完成；下次窗口为 **2026-11-28 20:00 → 11-29 04:00**。
-- 与每日 `dnf5-automatic`（仅安全更新）互补。
+## 维护与恢复
 
-## 脱敏与未入库数据
+- **每天**由 root cron 在 04:30 执行 `Scripts/generate_efu_and_tree.py`。用户 cron 在 06:00 清理 Pure 上传目录中符合 `-mtime +60` 的文件。`upload-cleanup.{service,timer}` 指向已退役的旧目录，保留备案，timer 已禁用。
+- `dnf5-automatic` 每日 06:00 起随机延迟最多一小时，仅自动下载和安装安全更新。覆盖文件在 `config/systemd/dnf5-automatic.timer.d/time.conf`。
+- **每月最后一个周六 20:00** 预检查，次日 04:00 升级，需要时重启并在开机后做健康检查、发邮件。2026-11-28 至 11-29 窗口已完成，健康检查通过。下次窗口为 2026-12-26 20:00 至 12-27 04:00。
+- `config/fedora-nas/*.example` 供本机生成 `/etc/fedora-nas/update.conf` 与 `services.conf` 时参考。正式邮件配置权限 0600。服务清单示例含 TeleVault，程序会合并内置默认项。状态与日志分别位于 `/var/lib/fedora-nas-update/`、`/var/log/fedora-nas-update/`。
+- `Tools/check_container_updates.sh --dry-run` 可预演镜像更新。排除 `mc-fabric-server`，锁定 Meilisearch v1.47.0、MySQL 8.0 系列和 SnowLuma `latest`。停止态项目可用 `--no-start` 重建。
 
-配置快照中的敏感值以 `<REDACTED-...>` 替换；恢复时需在本机安全填回。局域网 IP 已模糊，VeraCrypt 挂载点使用 `Vault-1`/`Vault-2` 名称。
-
-| 文件 | 脱敏或排除内容 |
-|------|----------------|
-| `Podman/Frpc/config/frpc.toml` | frp 服务端 token、服务器地址 |
-| `Podman/Netfrp/docker-compose.yml` | SakuraFrp token、隧道远程地址 |
-| `Podman/Magpie/docker-compose.yml` | `MAGPIE_WEB_KEY`、局域网地址 |
-| `Podman/OpenWebUI-Pure/docker-compose.yml` | `WEBUI_SECRET_KEY` |
-| `Podman/Openlist/docker-compose.yml` | MySQL root 密码；VeraCrypt 挂载点名称 |
-| `Podman/Ubuntu-Xfce/docker-compose.yml` | webtop 密码 |
-| `Podman/Minecraft/Mefrp-MC/docker-compose.yml` | 三方 frp 令牌 |
-| `Podman/Terraria/Mefrp-TR/docker-compose.yml` | 三方 frp 令牌 |
-| `Podman/Terraria/Trlatest/docker-compose.yml` | 世界文件名 |
-| `Podman/Terraria/Trlatest/config/serverconfig.txt` | 服务器密码 |
-| `Tools/rar_background_archive.sh`、`_vn.sh`、`rar_background_unpacker.sh` | RAR 密码、SMB 账户密码 |
-| `Tools/wakeup_pc.sh` | WoL 目标 MAC |
-
-以下本机数据不进入仓库：
-
-- `/etc/fedora-nas/update.conf`（真实 SMTP 配置）与 `~/.ssh/authorized_keys`
-- `~/Podman/Magpie/config/`（服务商密钥、登录态、插件与用量数据）
-- `~/Podman/MaiBot/docker-config/` 与 `data/`（Bot、注册表、WebUI 凭据和插件数据）
-- `~/Podman/SnowLuma/data/`、`qq-config/`、`qq-data/`（QQ 登录态及应用数据）
-- `~/Podman/Ollama/data/`（模型文件）
-- `~/Podman/Ubuntu-Xfce/config/Software/v2rayN/`（订阅与代理配置）及 `config/debs/`（百度网盘/115 离线安装包）
-- `~/Podman/Terraria/Trlatest/config/` 中的 `*.wld` 与 `banlist.txt`
-- VeraCrypt 卷密码和卷内数据；`/etc/ssh/sshd_config`、`/etc/selinux/`（未修改）
-- 已弃用的 podman 代理 override 备份；已移除的 `localsend-update.{service,timer}`
-
-## 恢复用法
+在本机还原路径、账户和凭据后，可按需安装并检查月度维护。
 
 ```bash
-git clone https://github.com/100pangci/Fedora-NAS-Config.git
-# 对照《Fedora Server 系统安装与维护手册》Phase 2~7 逐步还原
-# 按设备、磁盘和网络实际情况调整模板，并填回所有 <REDACTED-...> 占位符
-# 月度维护（可选）：
-#   sudo bash ~/Tools/install_monthly_maintenance.sh
-#   sudo python3 ~/Scripts/fedora_nas_maintenance.py selftest
+sudo bash ~/Tools/install_monthly_maintenance.sh
+sudo python3 ~/Scripts/fedora_nas_maintenance.py selftest
+sudo python3 ~/Scripts/fedora_nas_maintenance.py status
+systemctl list-timers 'fedora-nas-monthly*'
 ```
 
-## 关联仓库
+## 发布边界
 
-- **localsend-cli-container**：<https://github.com/100pangci/localsend-cli-container>（LocalSend CLI 自建镜像与构建发布流水线）
+- `Podman/LocalSend/.env.example` 只提供接收目录。部署时按需复制为本机 `.env`，否则 Compose 默认将 `./downloads` 映射到 `/downloads`。
+- `Podman/TeleVault/` 只收录 `compose.yaml`、`.env.example` 和部署说明。真实 `.env`、`secrets/`、`data/`、代理数据卷、暂存与归档文件均不发布。
+- Magpie 密钥及配置、MaiBot 数据、QQ 登录态、Ollama 模型、网盘安装包、代理订阅、Terraria 世界和封禁列表均留在本机。
+- frp 凭据和地址、数据库及 webtop 密码、WebUI 密钥、RAR/SMB 密码、WoL MAC、SMTP 配置和卷名均需在本机恢复。不要上传 `AGENTS.md`、SSH 授权文件、真实挂载清单或未脱敏的运行日志。
+
+关联项目包括 [TeleVault](https://github.com/100pangci/TeleVault) 和 [LocalSend CLI 容器](https://github.com/100pangci/localsend-cli-container)。

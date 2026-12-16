@@ -75,7 +75,7 @@ password=<REDACTED-填实际服务器密码>
 
 #Sets the server language from its language code. 
 #English = en-US, German = de-DE, Italian = it-IT, French = fr-FR, Spanish = es-ES, Russian = ru-RU, Chinese (Simplified) = zh-Hans, Portuguese = pt-BR, Polish = pl-PL, Japanese = ja-JP, Korean = ko-KR, Chinese (Traditional) = zh-Hant
-#language=en-US
+language=zh-Hans
 
 #Automatically forward ports with uPNP
 #upnp=1

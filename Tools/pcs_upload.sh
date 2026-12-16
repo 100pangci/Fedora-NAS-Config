@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # 1. 确定 BaiduPCS-Go 路径 (使用您 alias 里的绝对路径)
-PCS_BIN="/home/ywpc/Software/BaiduPCS-Go/BaiduPCS-Go"
+PCS_BIN="/home/nasuser/Software/BaiduPCS-Go/BaiduPCS-Go"
 if [ ! -f "$PCS_BIN" ]; then
     echo "❌ 错误: 未在 $PCS_BIN 找到 BaiduPCS-Go 可执行文件。"
     exit 1

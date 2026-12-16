@@ -12,7 +12,7 @@ if [ -z "$1" ]; then
     echo "=================================================="
     echo ""
     echo " 示例:"
-    echo "   sudo ./reflink_snapshot.sh /home/ywpc/Podman/minecraft/1.21.1-Fabric-0.19.2/data"
+    echo "   sudo ./reflink_snapshot.sh /home/nasuser/Podman/minecraft/1.21.1-Fabric-0.19.2/data"
     echo "   sudo ./reflink_snapshot.sh /mnt/New-1/某目录 /mnt/New-1/快照区"
     echo ""
     echo " 说明:"

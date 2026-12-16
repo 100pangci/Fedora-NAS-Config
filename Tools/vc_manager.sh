@@ -7,7 +7,7 @@
 MY_UID="${SUDO_UID:-$(id -u)}"
 MY_GID="${SUDO_GID:-$(id -g)}"
 
-# SELinux 标签：与 fstab 中 NTFS 盘一致，让 Podman 容器能访问挂载点
+# 仅在卷挂载时设置 SELinux 上下文，允许 Podman 容器访问
 SE_CONTEXT="system_u:object_r:container_file_t:s0"
 
 # 颜色定义
@@ -124,13 +124,13 @@ resume_stopped_containers() {
 get_hc_files() {
     hc_files=()
     shopt -s nullglob
-    if [ -f "/mnt/New-2/Weii.hc" ]; then
-        hc_files+=("/mnt/New-2/Weii.hc")
+    if [ -f "/mnt/New-2/Vault-1.hc" ]; then
+        hc_files+=("/mnt/New-2/Vault-1.hc")
     fi
-    for file in /mnt/Old-1/VM_Disk/*.hc; do
+    for file in /mnt/Old-1/Vaults/*.hc; do
         hc_files+=("$file")
     done
-    for file in "/mnt/Old-1/VM_Disk/冗余60%+multipar备份包"/*.hc; do
+    for file in "/mnt/Old-1/Vaults/Backups"/*.hc; do
         hc_files+=("$file")
     done
     shopt -u nullglob
@@ -174,12 +174,12 @@ mount_volume() {
     echo -e "\n你选择的文件是: ${GREEN}$(basename "$selected_file")${NC}"
 
     # 智能路径分配逻辑
-    if [[ "$selected_file" == *"冗余60%+multipar备份包"* ]]; then
+    if [[ "$selected_file" == *"Backups"* ]]; then
         default_mount="/mnt/Temp"
-    elif [[ "$file_basename" == "Weii" ]]; then
-        default_mount="/mnt/Weii"
+    elif [[ "$file_basename" == "Vault-1" ]]; then
+        default_mount="/mnt/Vault-1"
     else
-        default_mount="/mnt/H"
+        default_mount="/mnt/Vault-2"
     fi
     echo -e "默认挂载路径: ${YELLOW}$default_mount${NC}"
     read -p "请输入挂载路径 (直接回车使用默认值): " custom_mount

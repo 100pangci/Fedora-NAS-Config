@@ -2,5 +2,5 @@ services:
   trfrpc:
     image: docker.io/menetx/frpc:latest
     # 你的三方 frp 启动命令
-    entrypoint: ["./mefrpc", "-t", "<REDACTED-填三方frp令牌>", "-p", "195682"]
+    entrypoint: ["./mefrpc", "-t", "<REDACTED-填三方frp令牌>", "-p", "<REDACTED-填TR隧道ID>"]
     restart: unless-stopped

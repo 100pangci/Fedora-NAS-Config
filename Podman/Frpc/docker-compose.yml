@@ -1,4 +1,4 @@
-# 路径：/home/ywpc/Podman/Frpc
+# 路径：/home/nasuser/Podman/Frpc
 services:
   frpc:
     image: snowdreamtech/frpc:latest

@@ -13,7 +13,7 @@ RECOVERY_RECORD="10p"
 # 6. 压缩日志存放目录（统一放 SSD 缓存区，避免机械盘长期写入）
 LOG_DIR="/mnt/SSD-Cache/Temp"
 # 7. 用于主动刷新 SMB 缓存的本地账号和密码
-SMB_USER="ywpc"
+SMB_USER="nasuser"
 SMB_PASS="<REDACTED-填实际账户密码>"
 # ==========================================
 

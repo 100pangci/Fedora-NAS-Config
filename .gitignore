@@ -2,6 +2,32 @@
 config/fedora-nas/update.conf
 config/fedora-nas/services.conf
 
+# 仅发布配置模板。密钥、登录态、数据库和临时文件留在部署目录。
+/AGENTS.md
+.env
+.env.*
+!.env.example
+**/secrets/
+Podman/TeleVault/*
+!Podman/TeleVault/compose.yaml
+!Podman/TeleVault/.env.example
+!Podman/TeleVault/README.md
+Podman/**/data/
+Podman/**/qq-config/
+Podman/**/qq-data/
+Podman/**/docker-config/
+Podman/Magpie/config/
+Podman/Ubuntu-Xfce/config/
+Podman/Terraria/Trlatest/config/*
+!Podman/Terraria/Trlatest/config/serverconfig.txt
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+*.hc
+*.pem
+*.key
+
 # 本地临时/备份文件
 *.local
 *.bak

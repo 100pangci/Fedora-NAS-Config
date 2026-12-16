@@ -1,7 +1,7 @@
 #!/bin/zsh
 # ================= 配置区 =================
 # 用于主动刷新 SMB 缓存的本地账号和密码（请填写你的 Linux 账户密码）
-SMB_USER="ywpc"
+SMB_USER="nasuser"
 SMB_PASS="<REDACTED-填实际账户密码>"
 # 缓存目录：在高速 SSD 上进行解压，解压完成后再移动到目标目录
 CACHE_BASE_DIR="/mnt/SSD-Cache/U-A-Temp"

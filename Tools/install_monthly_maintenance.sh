@@ -17,15 +17,15 @@
 
 set -uo pipefail
 
-MAINT_PY="${MAINT_PY:-/home/ywpc/Scripts/fedora_nas_maintenance.py}"
-REPO_DIR="${REPO_DIR:-/home/ywpc/Configs/Fedora}"
+MAINT_PY="${MAINT_PY:-/home/nasuser/Scripts/fedora_nas_maintenance.py}"
+REPO_DIR="${REPO_DIR:-/home/nasuser/Configs/Fedora}"
 CONF_DIR="/etc/fedora-nas"
 CONF="$CONF_DIR/update.conf"
 SERVICES="$CONF_DIR/services.conf"
 SKIP_FLAG="$CONF_DIR/skip-next-update"
 EXAMPLE="$REPO_DIR/config/fedora-nas/update.conf.example"
 SERVICES_EXAMPLE="$REPO_DIR/config/fedora-nas/services.conf.example"
-SCRUTINY="${SCRUTINY:-/home/ywpc/Podman/Scrutiny/config/scrutiny.yaml}"
+SCRUTINY="${SCRUTINY:-/home/nasuser/Podman/Scrutiny/config/scrutiny.yaml}"
 UNIT_DIR="/etc/systemd/system"
 STATE_DIR="/var/lib/fedora-nas-update"
 LOG_DIR="/var/log/fedora-nas-update"

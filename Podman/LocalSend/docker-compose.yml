@@ -1,4 +1,4 @@
-# 路径：/home/ywpc/Podman/LocalSend
+# 路径：/home/nasuser/Podman/LocalSend
 services:
   localsend:
     # Image is built and published by GitHub Actions

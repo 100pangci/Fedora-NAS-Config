@@ -1,0 +1,10 @@
+[copr:copr.fedorainfracloud.org:errornointernet:par2cmdline-turbo]
+name=Copr repo for par2cmdline-turbo owned by errornointernet
+baseurl=https://download.copr.fedorainfracloud.org/results/errornointernet/par2cmdline-turbo/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/errornointernet/par2cmdline-turbo/pubkey.gpg
+repo_gpgcheck=0
+enabled=1
+enabled_metadata=1

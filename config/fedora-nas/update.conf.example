@@ -39,7 +39,7 @@ LOG_RETENTION_DAYS=400
 IMPORTANT_PACKAGES=kernel,kernel-core,systemd,glibc,podman,selinux-policy,NetworkManager,samba,openssl,dracut,systemd-udev,grub2-common
 # 升级完成后是否顺带更新 rootless 容器镜像（复用既有脚本，默认关闭）
 RUN_CONTAINER_UPDATE=no
-CONTAINER_UPDATE_SCRIPT=/home/ywpc/Tools/check_container_updates.sh
+CONTAINER_UPDATE_SCRIPT=/home/nasuser/Tools/check_container_updates.sh
 # 正式升级命令（dnf5 语法；如需排除某仓库可在此追加参数）
 DNF_UPGRADE_CMD=dnf5 upgrade --refresh -y
 

@@ -1,6 +1,7 @@
 # ============================================================
 # Fedora-NAS 月度维护 - 重启后健康检查名单（真实文件 /etc/fedora-nas/services.conf）
 #
+#   按部署清单整理的示例。解析时会合并脚本内置默认项。
 #   分级含义：
 #     critical          不可用即判定「重启后服务异常」（严重问题，需要人工介入）
 #     optional          不可用只记为「警告」，不影响邮件结论
@@ -13,7 +14,7 @@
 
 [settings]
 # rootless 容器所属用户（查询其 podman 时使用）
-rootless_user=ywpc
+rootless_user=nasuser
 
 # ---- systemd 单元 ----
 [systemd:critical]
@@ -54,15 +55,16 @@ magpie
 maibot
 snowluma
 ollama
+televault_televault_1
+televault_ui-forward_1
+televault_v2rayn_1
 
 [containers:expected_stopped]
 ubuntu-xfce-webtop
-jellyfin
 mc-fabric-server
 mefrp-mc_mcfrpc_1
 mefrp-tr_trfrpc_1
 terraria-server
-natfrp-service
 
 # ---- 关键挂载点（NAS 数据盘）----
 [mounts:critical]
@@ -81,6 +83,8 @@ natfrp-service
 8384
 7474
 8080
+8090
+# SnowLuma OneBot 回环端口，webtop 按需使用 3010/3011
 3000
 3001
 3425

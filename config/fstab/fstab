@@ -1,23 +1,16 @@
-
-#
-# /etc/fstab
-# Created by anaconda on Fri Jun 19 06:48:01 2026
-#
-# Accessible filesystems, by reference, are maintained under '/dev/disk/'.
-# See man pages fstab(5), findfs(8), mount(8) and/or blkid(8) for more info.
-#
-# After editing this file, run 'systemctl daemon-reload' to update systemd
-# units generated from this file.
-#
-UUID=c23cedbf-d4e2-4045-82fc-b507bb25f4f0 / xfs defaults 0 0
-UUID=6e41d090-c62f-40f5-a21b-4fd58872b6e3 /boot xfs defaults 0 0
-UUID=61EA-9AA6 /boot/efi vfat umask=0077,shortname=winnt 0 2
+# 部署前用 lsblk -f 或 blkid 核对本机 UUID，逐项替换。不要照搬设备名。
+UUID=<REDACTED-ROOT>      /               xfs   defaults                       0 0
+UUID=<REDACTED-BOOT>      /boot           xfs   defaults                       0 0
+UUID=<REDACTED-EFI>       /boot/efi       vfat  umask=0077,shortname=winnt     0 2
 
 # HDD
-UUID=0c8b13a0-49b8-4fb8-bf1f-10ae4bc9b854  /mnt/New-1  xfs  defaults,noatime,nofail  0  0
-UUID=53e0dcbf-d313-45e7-80ac-3f12175c61ae  /mnt/New-2  xfs  defaults,noatime,nofail  0  0
-UUID=1ce4603f-c94e-45ef-93ea-874cdd37c5ac  /mnt/Old-1  xfs  defaults,noatime,nofail  0  0
-UUID=194ca20e-69ab-4144-9696-0f7960a8ed57  /mnt/Old-2  xfs  defaults,noatime,nofail  0  0
+UUID=<REDACTED-NEW-1>     /mnt/New-1      xfs   defaults,noatime,nofail        0 0
+UUID=<REDACTED-NEW-2>     /mnt/New-2      xfs   defaults,noatime,nofail        0 0
+UUID=<REDACTED-OLD-1>     /mnt/Old-1      xfs   defaults,noatime,nofail        0 0
+UUID=<REDACTED-OLD-2>     /mnt/Old-2      xfs   defaults,noatime,nofail        0 0
+
 # SSD
-UUID=495131a8-26ff-404a-83ae-0849f72c32dc  /mnt/SSD-Cache  xfs  defaults,noatime,nofail  0  0
-# Other
+UUID=<REDACTED-SSD-CACHE> /mnt/SSD-Cache  xfs   defaults,noatime,nofail        0 0
+
+# 按需接入。使用此挂载点前先确认实际设备。
+UUID=<REDACTED-TEMP>      /mnt/Temp       auto  nofail                         0 0

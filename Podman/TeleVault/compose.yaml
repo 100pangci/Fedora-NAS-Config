@@ -1,0 +1,100 @@
+# rootless Podman。部署前按 README 创建本地 .env、数据目录和代理密钥。
+name: televault
+
+services:
+  televault:
+    image: ${TELEVAULT_IMAGE:-docker.io/ywpc05/televault:edge}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    userns_mode: "${TELEVAULT_USERNS_MODE:-keep-id:uid=10001,gid=10001}"
+    environment:
+      TV_LISTEN: ":8080"
+      TV_DATA: /data
+      TV_HOST: "${TELEVAULT_UI_HOST:-}"
+      TV_SETUP_TOKEN: "${TELEVAULT_SETUP_TOKEN:-}"
+      TV_SETUP_TOKEN_FILE: "${TELEVAULT_SETUP_TOKEN_FILE:-}"
+      # 避免继承宿主进程的回环代理。
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+    volumes:
+      - "${TELEVAULT_DATA_HOST:-/home/nasuser/Podman/TeleVault/data}:/data:Z"
+      - "${TELEVAULT_STAGING_HOST:-/mnt/SSD-Cache/TeleVault-staging}:/staging:z"
+      # 绑定归档卷的父目录，让子挂载的挂载与卸载传播进容器。
+      # 不要在此加入 :z 或 :Z，避免递归修改所有子挂载的 SELinux 标签。
+      - "${TELEVAULT_ARCHIVE_HOST:-/mnt}:/archive:rslave"
+    networks:
+      televault-internal:
+        aliases:
+          - televault
+
+  ui-forward:
+    image: ${TELEVAULT_IMAGE:-docker.io/ywpc05/televault:edge}
+    command: [ui-forward]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    userns_mode: "${TELEVAULT_USERNS_MODE:-keep-id:uid=10001,gid=10001}"
+    environment:
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+    ports:
+      - "${TELEVAULT_BIND:-0.0.0.0}:${TELEVAULT_UI_PORT:-8090}:8080"
+    networks:
+      - televault-internal
+      - televault-ingress
+
+  v2rayn:
+    image: ${V2RAYN_IMAGE:-docker.io/ywpc05/televault-v2rayn:edge}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    userns_mode: "${TELEVAULT_USERNS_MODE:-keep-id:uid=10001,gid=10001}"
+    environment:
+      ASPNETCORE_URLS: http://0.0.0.0:5080
+      V2RAYN_WEB_API_KEY_FILE: /run/secrets/v2rayn_web_api_key
+      V2RAYN_WEB_PROXY_PORT: "10808"
+      V2RAYN_WEB_PROXY_LISTEN_ALL: "true"
+      V2RAYN_WEB_AUTOSTART: "true"
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+    volumes:
+      - televault-v2rayn-data:/data
+      - ./secrets:/run/secrets:ro,Z
+    networks:
+      televault-internal:
+        aliases:
+          - v2rayn
+      televault-egress: {}
+
+networks:
+  televault-ingress:
+    name: televault-ingress
+    driver: bridge
+  televault-internal:
+    name: televault-internal
+    internal: true
+  televault-egress:
+    name: televault-egress
+
+volumes:
+  televault-v2rayn-data:
+    name: televault-v2rayn-data

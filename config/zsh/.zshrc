@@ -122,27 +122,27 @@ source $ZSH/oh-my-zsh.sh
 alias proxy-on="export http_proxy=http://127.0.0.1:1145; export https_proxy=http://127.0.0.1:1145; export all_proxy=socks5://127.0.0.1:1145; export no_proxy=localhost,127.0.0.1,::1; export NO_PROXY=localhost,127.0.0.1,::1; echo -e '\e[32m[+] 终端代理已开启\e[0m'"
 alias proxy-off="unset http_proxy; unset https_proxy; unset all_proxy; unset no_proxy; unset NO_PROXY; echo -e '\e[31m[-] 终端代理已关闭\e[0m'"
 
-alias update="sudo dnf update"
+alias update="sudo dnf update --refresh"
 
 alias sudo='sudo '
 
-alias par2go="/home/ywpc/Tools/par2go.sh"
+alias par2go="/home/nasuser/Tools/par2go.sh"
 
-alias rar-a="/home/ywpc/Tools/rar_background_archive.sh"
+alias rar-a="/home/nasuser/Tools/rar_background_archive.sh"
 
-alias rar-u="/home/ywpc/Tools/rar_background_unpacker.sh"
+alias rar-u="/home/nasuser/Tools/rar_background_unpacker.sh"
 
-alias vcm="/home/ywpc/Tools/vc_manager.sh"
+alias vcm="/home/nasuser/Tools/vc_manager.sh"
 
-alias wkupywpc="/home/ywpc/Tools/wakeup_pc.sh"
+alias wkupnasuser="/home/nasuser/Tools/wakeup_pc.sh"
 
-alias bdpcs="/home/ywpc/Software/BaiduPCS-Go/BaiduPCS-Go"
+alias bdpcs="/home/nasuser/Software/BaiduPCS-Go/BaiduPCS-Go"
 
-alias ccupdate="/home/ywpc/Tools/check_container_updates.sh"
+alias ccupdate="/home/nasuser/Tools/check_container_updates.sh"
 
-alias opencode="proxy-on && opencode"
+alias opencode="proxy-on && opencode; proxy-off"
 
-alias cz="/home/ywpc/Software/czkawka_cli"
+alias cz="/home/nasuser/Software/czkawka_cli"
 
 # 补全修复
 
@@ -152,4 +152,7 @@ zstyle ':completion:*:expand:*' accept-exact-directories true
 zstyle ':completion:*:expand:*' tag-order 'all-expansions'
 
 # opencode
-export PATH=/home/ywpc/.opencode/bin:$PATH
+export PATH=/home/nasuser/.opencode/bin:$PATH
+
+# claude code（官方原生安装，~/.local/bin/claude）
+export PATH="$HOME/.local/bin:$PATH"
