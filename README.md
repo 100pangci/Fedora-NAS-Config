@@ -1,8 +1,16 @@
 # Fedora-NAS Config
 
+<a name="project-top"></a>
+
+<p align="center"><img src=".github/readme-banner.svg" width="100%" alt="Fedora Server / NAS — Notes from a home server"></p>
+
+<p align="center"><a href="#guide-4">恢复用法</a> &nbsp; · &nbsp; <a href="#guide-1">目录结构</a> &nbsp; · &nbsp; <a href="#guide-2">月度自动维护</a></p>
+
 Fedora Server 44 NAS（`fedora-nas`，内网 IP 已模糊为 192.168.x.x）的**全套配置快照**（脱敏版），供灾难恢复与日常维护参考。
 
 配套维护手册（含恢复流程、故障排查、硬件记录）保存在个人笔记库：《Fedora Server 系统安装与维护手册》。
+
+<a name="guide-1"></a>
 
 ## 目录结构
 
@@ -49,6 +57,8 @@ Scripts/generate_efu_and_tree.py # 每日目录树/EFU 生成（~/Scripts）
 >
 > 2026-10-12 起 ArchiveBox 与 Antigravity-Manager 已彻底删除（容器/镜像/目录），本仓库同步移除其 compose；2026-10-29 复核时同步收录现役 `OpenWebUI-Pure/` 与 `Netfrp/`，并移除同日删除的原版 `OpenWebUI/` 目录。
 
+<a name="guide-2"></a>
+
 ## 月度自动维护（fedora-nas-monthly-*）
 
 每月**最后一个周六 20:00** 预检查并发邮件；紧随其后的**周日 04:00** 执行 `dnf5 upgrade --refresh -y`，
@@ -90,6 +100,8 @@ Scripts/generate_efu_and_tree.py # 每日目录树/EFU 生成（~/Scripts）
 - 已弃用的 podman 代理 override.conf 备份（无需还原，见维护手册 3.2 节）
 - 已移除：`localsend-update.{service,timer}`（镜像已发布 Docker Hub，更新走 `check_container_updates.sh`）
 
+<a name="guide-4"></a>
+
 ## 恢复用法
 
 ```bash
@@ -107,3 +119,7 @@ git clone https://github.com/100pangci/Fedora-NAS-Config.git
 ## 关联仓库
 
 - **localsend-cli-container**：<https://github.com/100pangci/localsend-cli-container>（LocalSend CLI 自建镜像与构建发布流水线）
+
+---
+
+<p align="center"><a href="https://github.com/100pangci">100pangci</a> &nbsp; · &nbsp; <a href="#project-top">↑ Fedora-NAS-Config</a></p>
