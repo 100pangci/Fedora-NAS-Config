@@ -1,6 +1,6 @@
 # Fedora-NAS Config
 
-Fedora Server 45 的脱敏配置快照，最近于 **2026-12-16** 核对。用于恢复部署和查阅运维配置。真实凭据、登录态、应用数据库、模型、媒体和本机运维档案均留在部署环境。恢复流程与硬件记录另见个人笔记库中的《Fedora Server 系统安装与维护手册》。
+Fedora Server 45 的脱敏配置快照，最近于 **2026-12-24** 核对。用于恢复部署和查阅运维配置。真实凭据、登录态、应用数据库、模型、媒体和本机运维档案均留在部署环境。恢复流程与硬件记录另见个人笔记库中的《Fedora Server 系统安装与维护手册》。
 
 ## 使用前先替换占位符
 
@@ -33,7 +33,7 @@ Fedora 45 的 `fedora`、`updates`、`fedora-cisco-openh264` 由 `/usr/share/dnf
 
 ## 服务与端口
 
-核对时 rootless Podman 有 **25 个容器，17 个运行、6 个 Exited、2 个 Created**。服务配置与当时的运行状态分开记录。用户级与系统级 `podman-restart.service` 均已启用，按容器重启策略生效。
+核对时 rootless Podman 有 **25 个容器，19 个运行、4 个 Exited、2 个 Created**。服务配置与当时的运行状态分开记录。用户级与系统级 `podman-restart.service` 均已启用，按容器重启策略生效。
 
 | 项目 | 端口和部署要点 |
 |---|---|
@@ -45,18 +45,18 @@ Fedora 45 的 `fedora`、`updates`、`fedora-cisco-openh264` 由 `/usr/share/dnf
 | Magpie | host 网络，网关 3425、Web UI 3430。挂载选定的 Claude Code/OpenCode 配置、会话及宿主 CLI，仓库仅包含挂载配置 |
 | SnowLuma、MaiBot、Ollama | SnowLuma 已退出，MaiBot 与 Ollama 为 Created。启动后 OneBot 绑定回环 3000/3001，SnowLuma 使用 5099/6081、`SYS_PTRACE` 和 `seccomp=unconfined`。MaiBot WebUI 为 8001，本地 embedding 用回环 11434 |
 | Ubuntu-Xfce | 按需启动，核对时已退出。宿主 **3010/3011** 对应容器 3000/3001。网盘客户端使用本地离线安装包 |
-| Minecraft、Terraria | 游戏服务和各自的 Mefrp 共四个容器，按需启动，核对时已退出 |
+| Minecraft、Terraria | 游戏服务和各自的 Mefrp 共四个容器，按需启动；核对时 Terraria 与 Mefrp-TR 运行（7777 已监听），Minecraft 与 Mefrp-MC 已退出 |
 | Scrutiny | rootful 部署，8088 Web/API 与 8086 InfluxDB 响应正常。仅复核进程、配置与 HTTP 响应，未以 root 枚举全部容器 |
 
 **转发与防火墙**
 
 - `Podman/Frpc/config/frpc.toml` 保留实机 11 条映射。`LinuxServer-Desktop` 仍将远端 3000 转到本机 3001，启动 SnowLuma 后会指向 OneBot WS。webtop 已迁到 3010/3011。`Jellyfin` 仍指向 8096，对应部署已移除。核对时 3001 和 8096 均无监听。恢复前核实这两条映射的意图。
 - `config/firewalld/services/` 中的现役、按需及退役服务定义**全部保留，不要清理**。`JoyCode` 为临时项，仅保留 zone 中既有引用。`QQ` 定义为 TCP 6081。
-- 12-16 复核默认和活动 zone 为 `FedoraServer`，运行时接口为 `bridge0`、`enp2s0`。因 polkit 权限限制，仓库沿用 **2026-11-08** 核实的永久配置快照（仅 `bridge0`，34 项服务，启用 forward 和 masquerade）。`Ubuntu-Xfce.xml` 中的 3001 属历史定义。3010/3011 和 8090 当前是否放行需独立核对。
+- 12-24 复核默认和活动 zone 为 `FedoraServer`，运行时接口为 `bridge0`、`enp2s0`；`--list-all`、`--list-services` 仍被 polkit 拒绝。仓库沿用 **2026-11-08** 核实的永久配置快照（仅 `bridge0`，34 项服务，启用 forward 和 masquerade）。`Ubuntu-Xfce.xml` 中的 3001 属历史定义。3010/3011 和 8090 当前是否放行需独立核对。
 
 ## 维护与恢复
 
-- **每天**由 root cron 在 04:30 执行 `Scripts/generate_efu_and_tree.py`。用户 cron 在 06:00 清理 Pure 上传目录中符合 `-mtime +60` 的文件。`upload-cleanup.{service,timer}` 指向已退役的旧目录，保留备案，timer 已禁用。
+- **每天**由 root cron 在 04:30 执行 `Scripts/generate_efu_and_tree.py`；核对时 12-24 04:30 正常结束（约 8 秒）。用户 cron 在 06:00 清理 Pure 上传目录中符合 `-mtime +60` 的文件。`upload-cleanup.{service,timer}` 指向已退役的旧目录，保留备案，timer 已禁用。
 - `dnf5-automatic` 每日 06:00 起随机延迟最多一小时，仅自动下载和安装安全更新。覆盖文件在 `config/systemd/dnf5-automatic.timer.d/time.conf`。
 - **每月最后一个周六 20:00** 预检查，次日 04:00 升级，需要时重启并在开机后做健康检查、发邮件。2026-11-28 至 11-29 窗口已完成，健康检查通过。下次窗口为 2026-12-26 20:00 至 12-27 04:00。
 - `config/fedora-nas/*.example` 供本机生成 `/etc/fedora-nas/update.conf` 与 `services.conf` 时参考。正式邮件配置权限 0600。服务清单示例含 TeleVault，程序会合并内置默认项。状态与日志分别位于 `/var/lib/fedora-nas-update/`、`/var/log/fedora-nas-update/`。
