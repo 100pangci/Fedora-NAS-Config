@@ -37,7 +37,7 @@ config/
     ├── v2rayn-web.service       # 宿主 v2rayN-Web 代理（用户级）
     └── fedora-nas-monthly-{precheck,upgrade,health}.{service,timer}  # 月度维护（最后一个周六/周日）
 Podman/
-├── Bili-Sync/ FluxDown/ Frpc/ Jellyfin/ Openlist/
+├── Bili-Sync/ FluxDown/ Frpc/ Jellyfin/ Openlist/ Vnstat-ui/
 ├── OpenWebUI-Pure/              # 现役 Open WebUI（自建 fork，8080）；原版 OpenWebUI 目录已于 2026-10-29 删除
 ├── Netfrp/                      # SakuraFrp launcher（三方 frp 备选，长期未启动）
 ├── PeerBanHelper/ qBittorrent-Enhanced-Edition/ Scrutiny/ Syncthing/
@@ -64,12 +64,18 @@ Scripts/generate_efu_and_tree.py # 每日目录树/EFU 生成（~/Scripts）
 每月**最后一个周六 20:00** 预检查并发邮件；紧随其后的**周日 04:00** 执行 `dnf5 upgrade --refresh -y`，
 仅在需要时重启；重启后自动健康检查并发送最终邮件（跨月场景如 10-31 → 11-01 视为同一窗口）。
 
-- 主程序：`~/Scripts/fedora_nas_maintenance.py`（子命令 `precheck/upgrade/health/run/mail-test/status/skip/selftest/bootinfo`）
+- 主程序：[fedora_nas_maintenance.py](Scripts/fedora_nas_maintenance.py)。`status` 查看当前状态，`bootinfo` 检查启动项，`selftest` 验证日期窗口。`run --dry-run` 预演预检查和升级，`run --yes` 会实际升级并可能重启。
 - 配置：`/etc/fedora-nas/update.conf`（600，唯一时间/SMTP/阈值来源；改时间后重跑安装脚本即可重渲染 timer）
 - 名单：`/etc/fedora-nas/services.conf`（critical 才影响「服务异常」结论；optional 为警告；expected_stopped 为按需服务）
 - 状态：`/var/lib/fedora-nas-update/`（重启不丢；结束后归档到 `history/`）；日志：`/var/log/fedora-nas-update/`
-- 跳过下一次：`sudo python3 ~/Scripts/fedora_nas_maintenance.py skip`（下次维护时消费并自动删除）
+- 跳过下一次：`sudo python3 ~/Scripts/fedora_nas_maintenance.py skip`。生效前可用 `sudo python3 ~/Scripts/fedora_nas_maintenance.py unskip` 撤销。
 - 与每日 `dnf5-automatic`（仅安全更新）互补，互不改动
+
+两个日历定时器会在月末几天和次月月初的候选周末唤起脚本，实际维护窗口由脚本判断。健康检查定时器在开机约 3 分钟后触发。是否需要执行检查取决于维护状态。
+
+### 单独检查容器更新
+
+在运行 rootless Podman 的用户下执行 `bash Tools/check_container_updates.sh --dry-run` 预览。先核对脚本中的代理地址、排除名单和固定版本镜像。实际更新会检查已停止的容器，对需要更新的停止态服务使用 `--no-start` 重建。月度维护模板里的 `RUN_CONTAINER_UPDATE` 和 `CONTAINER_UPDATE_SCRIPT` 目前未被维护主程序读取，容器更新需单独安排。
 
 ## 脱敏说明
 
@@ -106,15 +112,24 @@ Scripts/generate_efu_and_tree.py # 每日目录树/EFU 生成（~/Scripts）
 
 ```bash
 git clone https://github.com/100pangci/Fedora-NAS-Config.git
-# 对照《Fedora Server 系统安装与维护手册》Phase 2~7 逐步还原
-# 将各文件拷回目标路径后，填入所有 <REDACTED-...> 占位符
-#
-# 月度维护（可选）：
-#   sudo bash ~/Tools/install_monthly_maintenance.sh
-#   → 自动生成 /etc/fedora-nas/update.conf（首次可用 Scrutiny YAML 一次性导入 SMTP，失败则手动填写）
-#   → 渲染并启用 fedora-nas-monthly-{precheck,upgrade,health}.timer
-#   验证：sudo python3 ~/Scripts/fedora_nas_maintenance.py selftest && sudo python3 ~/Scripts/fedora_nas_maintenance.py mail-test
+cd Fedora-NAS-Config
 ```
+
+对照《Fedora Server 系统安装与维护手册》Phase 2–7 逐项还原。先检查挂载点、属主及脱敏占位符，再启动对应服务。
+
+### 安装月度维护（可选）
+
+[安装脚本](Tools/install_monthly_maintenance.sh) 默认从 `/home/ywpc/Configs/Fedora` 读取模板。在其他位置克隆时显式传入 `REPO_DIR`。生成的 systemd 服务固定调用 `/home/ywpc/Scripts/fedora_nas_maintenance.py`，换用户部署时须同步调整生成器里的路径，仅设置 `MAINT_PY` 无法改变服务入口。下面的命令沿用快照中的用户和目录。
+
+```bash
+mkdir -p /home/ywpc/Scripts
+sudo env REPO_DIR="$PWD" bash Tools/install_monthly_maintenance.sh
+systemctl list-timers 'fedora-nas-monthly*' --all
+sudo python3 /home/ywpc/Scripts/fedora_nas_maintenance.py selftest
+sudo python3 /home/ywpc/Scripts/fedora_nas_maintenance.py precheck --dry-run
+```
+
+安装会启用三个定时器。首次安装仅在目标脚本缺失时复制主程序，生成配置时尝试从 Scrutiny 导入 SMTP。检查 `/etc/fedora-nas/update.conf` 和 `services.conf`，补全邮箱设置后再执行 `sudo python3 /home/ywpc/Scripts/fedora_nas_maintenance.py mail-test`。重跑安装脚本会重新生成单元，保留已有主程序和两份配置。
 
 ## 关联仓库
 
